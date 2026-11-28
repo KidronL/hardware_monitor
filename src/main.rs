@@ -1,4 +1,30 @@
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+use std::thread;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 fn main() {
-    println!("Computer is alive");
+    let running = Arc::new(AtomicBool::new(true));
+    let flag = Arc::clone(&running);
+
+    let handle = thread::spawn(move || {
+        let mut seq: u64 = 0;
+        while flag.load(Ordering::Relaxed) {
+            seq += 1;
+            let now = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs();
+
+            println!("[hearbeat] seq={seq} ts={now}");
+
+            thread::sleep(Duration::from_secs(5));
+        }  
+    });
+
+    thread::sleep(Duration::from_secs(16));
+    running.store(false, Ordering::Relaxed);
+
+    handle.join().expect("heartbeat thread panicked");
+    
 }
