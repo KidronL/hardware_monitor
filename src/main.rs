@@ -4,9 +4,10 @@ use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 fn main() {
-    let running = Arc::new(AtomicBool::new(true));
+    let running = Arc::new(AtomicBool::new(true)); //Atomic types enabled shared ownership between threads
     let flag = Arc::clone(&running);
 
+    // Logic for the heartbeat to return a println statement then sleep before looping again
     let handle = thread::spawn(move || {
         let mut seq: u64 = 0;
         while flag.load(Ordering::Relaxed) {
