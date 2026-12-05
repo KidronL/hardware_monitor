@@ -2,10 +2,13 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use hardware_query::SystemOverview;
 
 fn main() {
     let running = Arc::new(AtomicBool::new(true)); //Atomic types enabled shared ownership between threads
     let flag = Arc::clone(&running);
+
+    //sys_summ();
 
     // Logic for the heartbeat to return a println statement then sleep before looping again
     let handle = thread::spawn(move || {
@@ -28,4 +31,11 @@ fn main() {
 
     handle.join().expect("heartbeat thread panicked");
     
+}
+
+fn sys_summ() {
+    let overview = SystemOverview::quick();
+
+    println!("{:?}", overview);
+
 }
