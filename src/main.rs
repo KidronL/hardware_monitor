@@ -5,6 +5,13 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use hardware_query::SystemOverview;
 
 //TODO: (1)Clean up main, (2)break out logic into seperate files, (3)add functionality for system health
+struct HardwareInfo {
+    seq: u64,
+    ts: u64,
+    cpu_percentage: f32,
+    mem_used: u64,
+    mem_total: u64,
+}
 fn main() {
     let running = Arc::new(AtomicBool::new(true)); //Atomic types enabled shared ownership between threads
     let flag = Arc::clone(&running);
@@ -27,11 +34,9 @@ fn main() {
         }  
     });
 
-    thread::sleep(Duration::from_secs(16));
+    thread::sleep(Duration::from_secs(30));
     running.store(false, Ordering::Relaxed);
 
-    handle.join().expect("heartbeat thread panicked");
-    
 }
 
 //TODO: Format return data of sys_summ.
