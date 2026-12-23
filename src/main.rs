@@ -4,7 +4,6 @@ use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use sysinfo::System;
 
-//TODO: (1)Clean up main, (2)break out logic into seperate files, (3)add functionality for system health
 struct HardwareInfo {
     seq: u64,
     ts: u64,
