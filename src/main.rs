@@ -14,11 +14,11 @@ struct HardwareInfo {
 }
 #[tokio::main]
 async fn main() {
-    let (tx, rx) = mpsc::channel::<HardwareInfo>();
+    let (tx, mut rx) = mpsc::channel::<HardwareInfo>(32);
     let running = Arc::new(AtomicBool::new(true));
     let flag = Arc::clone(&running);
 
-    let handle = thread::spawn(move || {
+    let handle = thread::spawn(async move || {
         let mut sys = System::new().expect("Failed to initialize");
         sys.refresh_cpu_usage();
         let mut seq = 0;
@@ -40,18 +40,18 @@ async fn main() {
                 mem_total: sys.total_memory(),
             };
 
-            if tx.send(hardware_info).is_err() {
+            if tx.send(hardware_info).await.is_err() {
                 break; // receiver is gone
             }
         }
     });
 
-    for info in rx {
+    while let Some(info) = rx.recv().await {
         println!(
             "seq={} ts={} cpu={:.1}% mem={}/{}",
             info.seq, info.ts, info.cpu_percentage, info.mem_used, info.mem_total
         );
     }
 
-    handle.join().expect("collector thread panicked");
+    handle.join().expect("collector thread panicked").await;
 }
