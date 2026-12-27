@@ -1,8 +1,9 @@
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{mpsc, Arc};
+use std::sync::{Arc};
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use sysinfo::System;
+use tokio::sync::mpsc;
 
 struct HardwareInfo {
     seq: u64,
@@ -11,8 +12,8 @@ struct HardwareInfo {
     mem_used: u64,
     mem_total: u64,
 }
-
-fn main() {
+#[tokio::main]
+async fn main() {
     let (tx, rx) = mpsc::channel::<HardwareInfo>();
     let running = Arc::new(AtomicBool::new(true));
     let flag = Arc::clone(&running);
