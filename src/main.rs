@@ -18,13 +18,13 @@ async fn main() {
     let running = Arc::new(AtomicBool::new(true));
     let flag = Arc::clone(&running);
 
-    let handle = thread::spawn(async move || {
-        let mut sys = System::new().expect("Failed to initialize");
+    let handle = tokio::spawn(async move {
+        let mut sys = System::new().expect("Failed to initialize system monitor");
         sys.refresh_cpu_usage();
         let mut seq = 0;
 
         while flag.load(Ordering::Relaxed) {
-            thread::sleep(Duration::from_secs(5));
+            tokio::time::sleep(Duration::from_secs(5)).await;
             sys.refresh_cpu_usage();
             sys.refresh_memory();
             seq += 1;
@@ -53,5 +53,5 @@ async fn main() {
         );
     }
 
-    handle.join().expect("collector thread panicked").await;
+    handle.await.expect("collector task panicked");
 }
