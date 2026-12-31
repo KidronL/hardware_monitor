@@ -7,7 +7,7 @@ mod collector;
 pub async fn run() {
     let (tx, mut rx) = mpsc::channel::<HardwareInfo>(32);
     let token = CancellationToken::new();
-    tokio::spawn(close(token.clone()));
+    tokio::spawn(end(token.clone()));
     let handle = tokio::spawn(collector::collect(tx, token));
 
 
@@ -23,7 +23,7 @@ pub async fn run() {
 
 }
 
-async fn close(token: CancellationToken) {
+async fn end(token: CancellationToken) {
     let mut term = signal(SignalKind::terminate()).expect("Unable to listen for sginal");
 
     tokio::select! {
