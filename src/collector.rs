@@ -36,7 +36,7 @@ pub fn disk_info(dsk: &Disks) -> Vec<DiskInfo> {
 
 pub async fn collect(tx: mpsc::Sender<HardwareInfo>, shutdown_token: CancellationToken) {
     let mut sys = System::new().expect("Failed to initialize system monitor");
-    let mut dsk = Disks::new_with_refreshed_list().expect("failed to initialize disk monitor");
+    let dsk = Disks::new_with_refreshed_list().expect("failed to initialize disk monitor");
     sys.refresh_cpu_usage();
     let mut seq = 0;
 
