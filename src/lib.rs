@@ -1,7 +1,7 @@
-use tokio::sync::mpsc;
 use collector::HardwareInfo;
+use tokio::signal::unix::{SignalKind, signal};
+use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
-use tokio::signal::unix::{signal, SignalKind};
 mod collector;
 
 pub async fn run() {
@@ -12,13 +12,14 @@ pub async fn run() {
 
     while let Some(info) = rx.recv().await {
         match serde_json::to_string(&info) {
-            Ok(json) => {println!("{json}")},
-            Err(e) => eprintln!("Failied to serialize {e}")
+            Ok(json) => {
+                println!("{json}")
+            }
+            Err(e) => eprintln!("Failied to serialize {e}"),
         }
     }
 
     handle.await.expect("collector task panicked");
-
 }
 
 async fn shutdown_on_signal(shutdown_token: CancellationToken) {

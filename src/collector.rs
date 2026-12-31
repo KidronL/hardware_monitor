@@ -1,6 +1,6 @@
 use serde::Serialize;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
-use sysinfo::System;
+use sysinfo::{Disks, System};
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
@@ -12,10 +12,31 @@ pub struct HardwareInfo {
     pub cpu_percentage: f32,
     pub mem_used: u64,
     pub mem_total: u64,
+    pub disks: Vec<DiskInfo>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct DiskInfo {
+    pub name: String,
+    pub mount_point: String,
+    pub total: u64,
+    pub available: u64,
+}
+
+pub fn disk_info(dsk: &Disks) -> Vec<DiskInfo> {
+    dsk.iter()
+        .map(|d| DiskInfo {
+            name: d.name().to_string_lossy().into_owned(),
+            mount_point: d.mount_point().to_string_lossy().into_owned(),
+            total: d.total_space(),
+            available: d.available_space(),
+        })
+        .collect()
 }
 
 pub async fn collect(tx: mpsc::Sender<HardwareInfo>, shutdown_token: CancellationToken) {
     let mut sys = System::new().expect("Failed to initialize system monitor");
+    let mut dsk = Disks::new_with_refreshed_list().expect("failed to initialize disk monitor");
     sys.refresh_cpu_usage();
     let mut seq = 0;
 
@@ -39,6 +60,7 @@ pub async fn collect(tx: mpsc::Sender<HardwareInfo>, shutdown_token: Cancellatio
             cpu_percentage: sys.global_cpu_usage(),
             mem_used: sys.used_memory(),
             mem_total: sys.total_memory(),
+            disks: disk_info(&dsk),
         };
 
         if tx.send(hardware_info).await.is_err() {
