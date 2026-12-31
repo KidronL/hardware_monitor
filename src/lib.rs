@@ -23,7 +23,7 @@ pub async fn run() {
 
 }
 
-pub async fn close(token: CancellationToken) {
+async fn close(token: CancellationToken) {
     let mut term = signal(SignalKind::terminate()).expect("Unable to listen for sginal");
 
     tokio::select! {
