@@ -6,7 +6,7 @@ use tokio_util::sync::CancellationToken;
 
 #[derive(Debug, Serialize)]
 pub struct MonitorSample {
-    pub id: u64,
+    pub agent_id: u64,
     pub seq: u64,
     pub ts: u64,
     pub performance: Performance,
@@ -29,10 +29,10 @@ pub struct DiskInfo {
 }
 
 pub fn performance_metrics(sys: &System) -> Performance {
-    Performance { 
-        cpu_percentage: sys.global_cpu_usage(), 
-        mem_used: sys.used_memory(), 
-        mem_total: sys.total_memory() 
+    Performance {
+        cpu_percentage: sys.global_cpu_usage(),
+        mem_used: sys.used_memory(),
+        mem_total: sys.total_memory(),
     }
 }
 
@@ -49,7 +49,10 @@ pub fn disk_info(dsk: &Disks) -> Vec<DiskInfo> {
 
 pub async fn collect(tx: mpsc::Sender<MonitorSample>, shutdown_token: CancellationToken) {
     let mut sys = System::new().expect("Failed to initialize system monitor");
-    let dsk = Disks::new_with_refreshed_list().expect("failed to initialize disk monitor");
+    let mut dsk = Disks::new_with_refreshed_list().expect("failed to initialize disk monitor");
+
+    sys.refresh_cpu_usage();
+    dsk.refresh(true);
     let mut seq = 0;
 
     loop {
@@ -63,7 +66,7 @@ pub async fn collect(tx: mpsc::Sender<MonitorSample>, shutdown_token: Cancellati
         seq += 1;
 
         let monitor_sample = MonitorSample {
-            id: 1,
+            agent_id: 1,
             seq,
             ts: SystemTime::now()
                 .duration_since(UNIX_EPOCH)
