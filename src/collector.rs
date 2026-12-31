@@ -9,10 +9,15 @@ pub struct MonitorSample {
     pub id: u64,
     pub seq: u64,
     pub ts: u64,
+    pub performance: Performance,
+    pub disks: Vec<DiskInfo>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Performance {
     pub cpu_percentage: f32,
     pub mem_used: u64,
     pub mem_total: u64,
-    pub disks: Vec<DiskInfo>,
 }
 
 #[derive(Debug, Serialize)]
@@ -21,6 +26,14 @@ pub struct DiskInfo {
     pub mount_point: String,
     pub total: u64,
     pub available: u64,
+}
+
+pub fn performance_metrics(sys: &System) -> Performance {
+    Performance { 
+        cpu_percentage: sys.global_cpu_usage(), 
+        mem_used: sys.used_memory(), 
+        mem_total: sys.total_memory() 
+    }
 }
 
 pub fn disk_info(dsk: &Disks) -> Vec<DiskInfo> {
@@ -37,7 +50,6 @@ pub fn disk_info(dsk: &Disks) -> Vec<DiskInfo> {
 pub async fn collect(tx: mpsc::Sender<MonitorSample>, shutdown_token: CancellationToken) {
     let mut sys = System::new().expect("Failed to initialize system monitor");
     let dsk = Disks::new_with_refreshed_list().expect("failed to initialize disk monitor");
-    sys.refresh_cpu_usage();
     let mut seq = 0;
 
     loop {
@@ -57,9 +69,7 @@ pub async fn collect(tx: mpsc::Sender<MonitorSample>, shutdown_token: Cancellati
                 .duration_since(UNIX_EPOCH)
                 .unwrap_or_default()
                 .as_secs(),
-            cpu_percentage: sys.global_cpu_usage(),
-            mem_used: sys.used_memory(),
-            mem_total: sys.total_memory(),
+            performance: performance_metrics(&sys),
             disks: disk_info(&dsk),
         };
 
