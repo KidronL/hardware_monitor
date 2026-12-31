@@ -28,7 +28,7 @@ async fn close(token: CancellationToken) {
 
     tokio::select! {
         _ = term.recv() => {}
-        _ = tokio::signal::ctrl_c() => {}
+        _ = tokio::signal::ctrl_c() => {println!{"Shutting down..."}}
     }
 
     token.cancel();
