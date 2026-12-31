@@ -28,7 +28,7 @@ pub struct DiskInfo {
     pub available: u64,
 }
 
-pub fn performance_metrics(sys: &System) -> Performance {
+fn performance_metrics(sys: &System) -> Performance {
     Performance {
         cpu_percentage: sys.global_cpu_usage(),
         mem_used: sys.used_memory(),
@@ -36,7 +36,7 @@ pub fn performance_metrics(sys: &System) -> Performance {
     }
 }
 
-pub fn disk_info(dsk: &Disks) -> Vec<DiskInfo> {
+fn disk_info(dsk: &Disks) -> Vec<DiskInfo> {
     dsk.iter()
         .map(|d| DiskInfo {
             name: d.name().to_string_lossy().into_owned(),
