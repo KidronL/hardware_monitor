@@ -1,8 +1,8 @@
+use serde::Serialize;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use sysinfo::System;
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
-use serde::Serialize;
 
 #[derive(Debug, Serialize)]
 pub struct HardwareInfo {
@@ -15,7 +15,6 @@ pub struct HardwareInfo {
 }
 
 pub async fn collect(tx: mpsc::Sender<HardwareInfo>, shutdown_token: CancellationToken) {
-
     let mut sys = System::new().expect("Failed to initialize system monitor");
     sys.refresh_cpu_usage();
     let mut seq = 0;
@@ -25,7 +24,6 @@ pub async fn collect(tx: mpsc::Sender<HardwareInfo>, shutdown_token: Cancellatio
             _ = shutdown_token.cancelled() => break,
             _ = tokio::time::sleep(Duration::from_secs(5)) => {}
         }
-    
 
         sys.refresh_cpu_usage();
         sys.refresh_memory();
@@ -41,11 +39,10 @@ pub async fn collect(tx: mpsc::Sender<HardwareInfo>, shutdown_token: Cancellatio
             cpu_percentage: sys.global_cpu_usage(),
             mem_used: sys.used_memory(),
             mem_total: sys.total_memory(),
-            };
+        };
 
         if tx.send(hardware_info).await.is_err() {
             break; // receiver is gone
         }
-     }
-
+    }
 }

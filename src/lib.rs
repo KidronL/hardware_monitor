@@ -10,8 +10,6 @@ pub async fn run() {
     tokio::spawn(shutdown_on_signal(shutdown_token.clone()));
     let handle = tokio::spawn(collector::collect(tx, shutdown_token));
 
-
-
     while let Some(info) = rx.recv().await {
         match serde_json::to_string(&info) {
             Ok(json) => {println!("{json}")},
