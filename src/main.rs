@@ -1,6 +1,5 @@
-use tokio::sync;
 
 #[tokio::main]
 async fn main() {
-    hardware_monitor::run();
+    hardware_monitor::run().await;
 }
