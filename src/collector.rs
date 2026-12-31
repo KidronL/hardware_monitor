@@ -2,7 +2,9 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use sysinfo::System;
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
+use serde::Serialize;
 
+#[derive(Debug, Serialize)]
 pub struct HardwareInfo {
     pub id: u64,
     pub seq: u64,

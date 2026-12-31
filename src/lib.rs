@@ -13,10 +13,10 @@ pub async fn run() {
 
 
     while let Some(info) = rx.recv().await {
-        println!(
-            "id={} seq={} ts={} cpu={:.1}% mem={}/{}",
-            info.id, info.seq, info.ts, info.cpu_percentage, info.mem_used, info.mem_total
-        );
+        match serde_json::to_string(&info) {
+            Ok(json) => {println!("{json}")},
+            Err(e) => eprintln!("Failied to serialize {e}")
+        }
     }
 
     handle.await.expect("collector task panicked");
