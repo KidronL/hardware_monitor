@@ -23,7 +23,7 @@ pub async fn run() {
 
 }
 
-async fn shutdown_on_signal(token: CancellationToken) {
+async fn shutdown_on_signal(shutdown_token: CancellationToken) {
     let mut term = signal(SignalKind::terminate()).expect("Unable to listen for sginal");
 
     tokio::select! {
@@ -31,5 +31,5 @@ async fn shutdown_on_signal(token: CancellationToken) {
         _ = tokio::signal::ctrl_c() => {println!{"Shutting down..."}}
     }
 
-    token.cancel();
+    shutdown_token.cancel();
 }

@@ -14,7 +14,7 @@ pub struct HardwareInfo {
     pub mem_total: u64,
 }
 
-pub async fn collect(tx: mpsc::Sender<HardwareInfo>, shutdown: CancellationToken) {
+pub async fn collect(tx: mpsc::Sender<HardwareInfo>, shutdown_token: CancellationToken) {
 
     let mut sys = System::new().expect("Failed to initialize system monitor");
     sys.refresh_cpu_usage();
@@ -22,7 +22,7 @@ pub async fn collect(tx: mpsc::Sender<HardwareInfo>, shutdown: CancellationToken
 
     loop {
         tokio::select! {
-            _ = shutdown.cancelled() => break,
+            _ = shutdown_token.cancelled() => break,
             _ = tokio::time::sleep(Duration::from_secs(5)) => {}
         }
     
