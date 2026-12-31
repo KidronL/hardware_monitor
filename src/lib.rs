@@ -14,8 +14,8 @@ pub async fn run() {
 
     while let Some(info) = rx.recv().await {
         println!(
-            "seq={} ts={} cpu={:.1}% mem={}/{}",
-            info.seq, info.ts, info.cpu_percentage, info.mem_used, info.mem_total
+            "id={} seq={} ts={} cpu={:.1}% mem={}/{}",
+            info.id, info.seq, info.ts, info.cpu_percentage, info.mem_used, info.mem_total
         );
     }
 

@@ -4,6 +4,7 @@ use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
 pub struct HardwareInfo {
+    pub id: u64,
     pub seq: u64,
     pub ts: u64,
     pub cpu_percentage: f32,
@@ -29,6 +30,7 @@ pub async fn collect(tx: mpsc::Sender<HardwareInfo>, shutdown: CancellationToken
         seq += 1;
 
         let hardware_info = HardwareInfo {
+            id: 1,
             seq,
             ts: SystemTime::now()
                 .duration_since(UNIX_EPOCH)
