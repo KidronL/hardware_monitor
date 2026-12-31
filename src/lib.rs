@@ -1,11 +1,12 @@
-use collector::HardwareInfo;
+use collector::MonitorSample;
 use tokio::signal::unix::{SignalKind, signal};
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
+
 mod collector;
 
 pub async fn run() {
-    let (tx, mut rx) = mpsc::channel::<HardwareInfo>(32);
+    let (tx, mut rx) = mpsc::channel::<MonitorSample>(32);
     let shutdown_token = CancellationToken::new();
     tokio::spawn(shutdown_on_signal(shutdown_token.clone()));
     let handle = tokio::spawn(collector::collect(tx, shutdown_token));

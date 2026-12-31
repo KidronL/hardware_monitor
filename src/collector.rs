@@ -5,7 +5,7 @@ use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
 #[derive(Debug, Serialize)]
-pub struct HardwareInfo {
+pub struct MonitorSample {
     pub id: u64,
     pub seq: u64,
     pub ts: u64,
@@ -34,7 +34,7 @@ pub fn disk_info(dsk: &Disks) -> Vec<DiskInfo> {
         .collect()
 }
 
-pub async fn collect(tx: mpsc::Sender<HardwareInfo>, shutdown_token: CancellationToken) {
+pub async fn collect(tx: mpsc::Sender<MonitorSample>, shutdown_token: CancellationToken) {
     let mut sys = System::new().expect("Failed to initialize system monitor");
     let dsk = Disks::new_with_refreshed_list().expect("failed to initialize disk monitor");
     sys.refresh_cpu_usage();
@@ -50,7 +50,7 @@ pub async fn collect(tx: mpsc::Sender<HardwareInfo>, shutdown_token: Cancellatio
         sys.refresh_memory();
         seq += 1;
 
-        let hardware_info = HardwareInfo {
+        let hardware_info = MonitorSample {
             id: 1,
             seq,
             ts: SystemTime::now()
