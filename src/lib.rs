@@ -6,9 +6,9 @@ mod collector;
 
 pub async fn run() {
     let (tx, mut rx) = mpsc::channel::<HardwareInfo>(32);
-    let token = CancellationToken::new();
-    tokio::spawn(shutdown_on_signal(token.clone()));
-    let handle = tokio::spawn(collector::collect(tx, token));
+    let shutdown_token = CancellationToken::new();
+    tokio::spawn(shutdown_on_signal(shutdown_token.clone()));
+    let handle = tokio::spawn(collector::collect(tx, shutdown_token));
 
 
 
