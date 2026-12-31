@@ -50,7 +50,7 @@ pub async fn collect(tx: mpsc::Sender<MonitorSample>, shutdown_token: Cancellati
         sys.refresh_memory();
         seq += 1;
 
-        let hardware_info = MonitorSample {
+        let monitor_sample = MonitorSample {
             id: 1,
             seq,
             ts: SystemTime::now()
@@ -63,7 +63,7 @@ pub async fn collect(tx: mpsc::Sender<MonitorSample>, shutdown_token: Cancellati
             disks: disk_info(&dsk),
         };
 
-        if tx.send(hardware_info).await.is_err() {
+        if tx.send(monitor_sample).await.is_err() {
             break; // receiver is gone
         }
     }
