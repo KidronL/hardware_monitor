@@ -1,5 +1,3 @@
-use std::sync::atomic::{AtomicBool};
-use std::sync::{Arc};
 use tokio::sync::mpsc;
 use collector::HardwareInfo;
 use tokio_util::sync::CancellationToken;
@@ -8,10 +6,10 @@ mod collector;
 
 pub async fn run() {
     let (tx, mut rx) = mpsc::channel::<HardwareInfo>(32);
-    let running = Arc::new(AtomicBool::new(true));
-    let handle = tokio::spawn(collector::collect(tx, running));
     let token = CancellationToken::new();
     tokio::spawn(close(token.clone()));
+    let handle = tokio::spawn(collector::collect(tx, token));
+
 
 
     while let Some(info) = rx.recv().await {

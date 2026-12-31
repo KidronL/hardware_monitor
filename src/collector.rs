@@ -1,8 +1,7 @@
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
 use sysinfo::System;
 use tokio::sync::mpsc;
+use tokio_util::sync::CancellationToken;
 
 pub struct HardwareInfo {
     pub seq: u64,
@@ -12,14 +11,19 @@ pub struct HardwareInfo {
     pub mem_total: u64,
 }
 
-pub async fn collect(tx: mpsc::Sender<HardwareInfo>, running: Arc<AtomicBool>) {
+pub async fn collect(tx: mpsc::Sender<HardwareInfo>, shutdown: CancellationToken) {
 
     let mut sys = System::new().expect("Failed to initialize system monitor");
     sys.refresh_cpu_usage();
     let mut seq = 0;
 
-    while running.load(Ordering::Relaxed) {
-        tokio::time::sleep(Duration::from_secs(5)).await;
+    loop {
+        tokio::select! {
+            _ = shutdown.cancelled() => break,
+            _ = tokio::time::sleep(Duration::from_secs(5)) => {}
+        }
+    
+
         sys.refresh_cpu_usage();
         sys.refresh_memory();
         seq += 1;
@@ -38,6 +42,6 @@ pub async fn collect(tx: mpsc::Sender<HardwareInfo>, running: Arc<AtomicBool>) {
         if tx.send(hardware_info).await.is_err() {
             break; // receiver is gone
         }
-        }
+     }
 
 }
