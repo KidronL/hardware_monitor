@@ -1,6 +1,7 @@
 use serde::Serialize;
+use std::os::unix::fs::MetadataExt;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
-use sysinfo::{Disks, System};
+use sysinfo::{Disks, Product, System, Users};
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
@@ -11,6 +12,19 @@ pub struct MonitorSample {
     pub ts: u64,
     pub performance: Performance,
     pub disks: Vec<DiskInfo>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Host {
+    pub os: String,
+    pub prod: Option<String>,
+    pub prod_vers: String,
+    pub uuid: String,
+}
+
+#[derive(Debug, Serialize)]
+pub struct UserInfo {
+    pub curr_user: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -36,6 +50,22 @@ fn performance_metrics(sys: &System) -> Performance {
     }
 }
 
+#[cfg(target_os = "macos")]
+pub fn user_info(usr: &Users) -> UserInfo {
+    let Ok(meta) = std::fs::metadata("/dev/console") else {
+        return UserInfo { curr_user: None };
+    };
+
+    let uid = meta.uid();
+
+    UserInfo {
+        curr_user: usr
+            .iter()
+            .find(|u| **u.id() == uid)
+            .map(|u| u.name().to_string()),
+    }
+}
+
 fn disk_info(dsk: &Disks) -> Vec<DiskInfo> {
     dsk.iter()
         .map(|d| DiskInfo {
@@ -49,7 +79,7 @@ fn disk_info(dsk: &Disks) -> Vec<DiskInfo> {
 
 pub async fn collect(tx: mpsc::Sender<MonitorSample>, shutdown_token: CancellationToken) {
     let mut sys = System::new().expect("Failed to initialize system monitor");
-    let mut dsk = Disks::new_with_refreshed_list().expect("failed to initialize disk monitor");
+    let mut dsk = Disks::new_with_refreshed_list().expect("Failed to initialize disk monitor");
 
     sys.refresh_cpu_usage();
     dsk.refresh(true);
