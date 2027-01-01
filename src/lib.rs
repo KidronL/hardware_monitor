@@ -17,14 +17,14 @@ pub async fn run() {
     let handle = tokio::spawn(collector::collect(tx, shutdown_token));
 
     let usr = user_info(&usr);
-    println!("{:#?}", usr);
     let host = host_info();
-    println!("{:?}", host);
+    println!("{:#?}\n", usr);
+    println!("{:?}\n", host);
 
     while let Some(info) = rx.recv().await {
         match serde_json::to_string(&info) {
             Ok(json) => {
-                println!("{json}")
+                println!("{json}\n")
             }
             Err(e) => eprintln!("Failied to serialize {e}"),
         }
