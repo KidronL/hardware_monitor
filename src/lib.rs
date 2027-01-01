@@ -4,6 +4,7 @@ use tokio::signal::unix::{SignalKind, signal};
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
+use crate::collector::host_info;
 use crate::collector::user_info;
 
 mod collector;
@@ -17,6 +18,8 @@ pub async fn run() {
 
     let usr = user_info(&usr);
     println!("{:#?}", usr);
+    let host = host_info();
+    println!("{:?}", host);
 
     while let Some(info) = rx.recv().await {
         match serde_json::to_string(&info) {

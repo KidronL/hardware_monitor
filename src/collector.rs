@@ -17,8 +17,7 @@ pub struct MonitorSample {
 #[derive(Debug, Serialize)]
 pub struct Host {
     pub os: String,
-    pub prod: Option<String>,
-    pub prod_vers: String,
+    pub prod: String,
     pub uuid: String,
 }
 
@@ -75,6 +74,14 @@ fn disk_info(dsk: &Disks) -> Vec<DiskInfo> {
             available: d.available_space(),
         })
         .collect()
+}
+
+pub fn host_info() -> Host {
+    Host {
+        os: System::long_os_version().expect("Could not find OS information"),
+        prod: Product::name().expect("Could not find Product name."),
+        uuid: Product::uuid().expect("Could not find product uuid"),
+    }
 }
 
 pub async fn collect(tx: mpsc::Sender<MonitorSample>, shutdown_token: CancellationToken) {
