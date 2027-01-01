@@ -1,11 +1,8 @@
-use collector::MonitorSample;
+use collector::{MonitorSample, host_info, user_info};
 use sysinfo::Users;
 use tokio::signal::unix::{SignalKind, signal};
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
-
-use crate::collector::host_info;
-use crate::collector::user_info;
 
 mod collector;
 
