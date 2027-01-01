@@ -16,9 +16,9 @@ pub struct MonitorSample {
 
 #[derive(Debug, Serialize)]
 pub struct Host {
-    pub os: String,
-    pub prod: String,
-    pub uuid: String,
+    pub os: Option<String>,
+    pub prod: Option<String>,
+    pub uuid: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -78,9 +78,9 @@ fn disk_info(dsk: &Disks) -> Vec<DiskInfo> {
 
 pub fn host_info() -> Host {
     Host {
-        os: System::long_os_version().expect("Could not find OS information"),
-        prod: Product::name().expect("Could not find Product name."),
-        uuid: Product::uuid().expect("Could not find product uuid"),
+        os: System::long_os_version().ok(),
+        prod: Product::name().ok(),
+        uuid: Product::uuid().ok(),
     }
 }
 
@@ -89,7 +89,6 @@ pub async fn collect(tx: mpsc::Sender<MonitorSample>, shutdown_token: Cancellati
     let mut dsk = Disks::new_with_refreshed_list().expect("Failed to initialize disk monitor");
 
     sys.refresh_cpu_usage();
-    dsk.refresh(true);
     let mut seq = 0;
 
     loop {
@@ -98,6 +97,7 @@ pub async fn collect(tx: mpsc::Sender<MonitorSample>, shutdown_token: Cancellati
             _ = tokio::time::sleep(Duration::from_secs(5)) => {}
         }
 
+        dsk.refresh(true);
         sys.refresh_cpu_usage();
         sys.refresh_memory();
         seq += 1;
