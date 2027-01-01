@@ -1,9 +1,8 @@
+use serde::Serialize;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
-use sysinfo::{System, Disks};
+use sysinfo::{Disks, System};
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
-use serde::Serialize;
-
 
 mod disks;
 mod host;

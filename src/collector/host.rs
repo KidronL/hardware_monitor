@@ -1,5 +1,5 @@
 use serde::Serialize;
-use sysinfo::{System, Product};
+use sysinfo::{Product, System};
 
 #[derive(Debug, Serialize)]
 pub struct Host {

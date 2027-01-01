@@ -1,6 +1,6 @@
 use serde::Serialize;
-use sysinfo::Users;
 use std::os::unix::fs::MetadataExt;
+use sysinfo::Users;
 
 #[derive(Debug, Serialize)]
 pub struct UserInfo {
